@@ -19,6 +19,7 @@ export class OBJLoader {
         let objeto = new Mesh();
         let vertices = [];
         let triangulos = [];
+        let normales = [];
         let lineas = texto.split(/\r?\n/);
         for (const linea of lineas) {
             if (linea == "" || linea.startsWith("#"))
@@ -32,13 +33,25 @@ export class OBJLoader {
                 let z = parseFloat(partes[3]);
                 objeto.agregarVertice(new Vector3(x, y, z));
             }
-            else if(linea.startsWith("f ")) {
+            else if(linea.startsWith("vn ")) {
+                let partes = linea.trim().split(/\s+/);
+                let x = parseFloat(partes[1]);
+                let y = parseFloat(partes[2]);
+                let z = parseFloat(partes[3]);
+                normales.push((new Vector3(x, y, z)));
+            }
+        }
+        for (const linea of lineas) {
+            if(linea.startsWith("f ")) {
                 let partes = linea.trim().split(/\s+/);
                 for (let i = 1; i < partes.length - 2; i++) {
                     let v1 = parseInt(partes[1].split("/")[0]) - 1;
                     let v2 = parseInt(partes[i+1].split("/")[0]) - 1;
                     let v3 = parseInt(partes[i+2].split("/")[0]) - 1;
-                    objeto.agregarTriangulo(new Triangulo(v1, v2, v3));
+                    let n1 = normales[parseInt(partes[1].split("/")[2]) - 1];
+                    let n2 = normales[parseInt(partes[i+1].split("/")[2]) - 1];
+                    let n3 = normales[parseInt(partes[i+2].split("/")[2]) - 1];
+                    objeto.agregarTriangulo(new Triangulo(v1, v2, v3, n1, n2, n3));
                 }
             }
         }

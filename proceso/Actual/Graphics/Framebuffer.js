@@ -25,6 +25,7 @@ export class framebuffer{
 
     limpiar()
     {
+        //console.log(this.imageData.data);
         for (let i = 0; i < this.imageData.data.length; i += 4) {
             this.imageData.data[i] = 255;     // R
             this.imageData.data[i + 1] = 255; // G
