@@ -73,6 +73,7 @@ export class Render{
             triangulo.material = objeto.material;
             triangulo.vertices = new Triangulo(vertices[triangulos[i][0].A], vertices[triangulos[i][0].B], vertices[triangulos[i][0].C]);
             triangulo.normales = triangulos[i][0].normales;
+            triangulo.uvs = triangulos[i][0].uvs;
             triangulo.normal = triangulos[i][2];
             tr.push(triangulo);
         }
@@ -104,7 +105,7 @@ export class Render{
         C = C.rotateX(transform.rotation.x * Math.PI/180);
         C = C.rotateY(transform.rotation.y * Math.PI/180);
         C = C.rotateZ(transform.rotation.z * Math.PI/180);
-        let aux = new Triangulo(t.A, t.B, t.C, A, B, C);
+        let aux = new Triangulo(t.A, t.B, t.C, A, B, C, t.uvs.A, t.uvs.B, t.uvs.C);
         return aux;
     }
     toCameraSpace(vertice)
@@ -172,6 +173,7 @@ export class Render{
     }
     Backface_Culling(centros, normales, t)
     {
+        
         let triangulos = [];
         for(let i = 0; i < normales.length; i++)
         {
@@ -281,6 +283,8 @@ class TrianguloRender{
         this.vertices = [];
         this.profundidad = 0;
         this.material = null;
+        this.normales = null;
+        this.uvs = null;
         this.normal = null;
         this.centro = null;
     }

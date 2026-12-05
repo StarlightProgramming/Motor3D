@@ -13,6 +13,7 @@
         import { Figura3D } from "./Scene/Figura3D.js";
         import { Color } from "./Math/Color.js";
         import { OBJLoader } from "./OBJ/OBJ.loader.js";
+        import { Textura } from "./Graphics/Textura.js";
         
         let luz = new Ligth();
         let cam = new Camara(0, 0, -200, 500);
@@ -28,9 +29,18 @@
         cubo1.transform.scaleTo(new Vector3(50, 50, 50));
         cubo1.transform.moveto(new Vector3(0, 0, 0));
         let cubo2 = new Figura3D(cubomesh);
+
+        const imagen = new Image();
+        imagen.onload = () => {
+            const textura = new Textura(imagen);
+            cubo2.material.changeTextura(textura);
+        };
+
+        imagen.src = "./texturas/textura_caja _simple _inicio.png";
+
         cubo2.transform.scaleTo(new Vector3(50, 50, 50));
         cubo2.transform.moveto(new Vector3(0, 0, -100));
-        //cubo2.transform.rotateTo(new Vector3(0, 45, 0));
+        cubo2.transform.rotateTo(new Vector3(0, 45, 0));
         //escena1.agregar(cubo1);
         escena1.agregar(cubo2);
 
@@ -62,12 +72,12 @@
         {
             cubo2.transform.rotateBy(new Vector3(i, j, l));
             cubo2.material.changeColor(new Color(i1, i2, i3));
-            console.log(cubo1.mesh.triangulos[0].normales.A);
-            console.log(cubo1.mesh.triangulos[0].normales.B);
-            console.log(cubo1.mesh.triangulos[0].normales.C);
-            console.log(cubo1.transform.rotation);
-            console.log("/////////////////////");
-            console.log("ROJO", cubo2.transform.position.z, "uno", cubo1.transform.position.z);
+           //console.log(cubo1.mesh.triangulos[0].normales.A);
+           //console.log(cubo1.mesh.triangulos[0].normales.B);
+           //console.log(cubo1.mesh.triangulos[0].normales.C);
+           //console.log(cubo1.transform.rotation);
+           //console.log("/////////////////////");
+           //console.log("ROJO", cubo2.transform.position.z, "uno", cubo1.transform.position.z);
             if(luz != null)
             {
                 //luz.material.changeColor(new Color(i1, i2, i3, 255));
@@ -159,7 +169,7 @@
                 luz.transform.moveto(new Vector3(mouse["x"], mouse["y"], mouse["z"]));
             }
             //cubo2.transform.moveto(new Vector3(mouse["x"], mouse["y"], mouse["z"]));
-            console.log(mouse["z"]);
+           //console.log(mouse["z"]);
         });
         canvas.addEventListener('wheel', (evento) => {
             evento.preventDefault(); 

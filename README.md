@@ -33,11 +33,12 @@ Contiene la versión más reciente del motor.
 - [x] rasterizador propio
 - [x] Z Buffer
 - [x] Interpolacion
-- [ ] Texturas
+- [x] Texturas
 - [x] Iluminacion avanzada
+- [ ] Optimizacion
+- [ ] Texturas avanzadas
 - [ ] Sombras
 - [ ] Jerarquias
 - [ ] Animaciones
 - [ ] importacion de mas formatos
-- [ ] Optimizacion
 - [ ] Mas
