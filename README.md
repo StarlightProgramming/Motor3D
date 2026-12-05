@@ -36,6 +36,7 @@ Contiene la versión más reciente del motor.
 - [x] Texturas
 - [x] Iluminacion avanzada
 - [ ] Optimizacion
+- [ ] Colisiones
 - [ ] Texturas avanzadas
 - [ ] Sombras
 - [ ] Jerarquias
