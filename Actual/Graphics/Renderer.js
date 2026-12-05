@@ -26,7 +26,7 @@ export class Render{
         });
         triangulos.sort((a, b) => b.profundidad - a.profundidad);
         triangulos.forEach(triangulo =>{
-            this.Rasterizer.rasterizar(triangulo, this.framebuffer);
+            this.Rasterizer.rasterizar(triangulo, this.framebuffer, escena);
             //this.dibujarTriangulos(triangulo);
         })
         this.ctx.putImageData(this.framebuffer.imageData, 0, 0);
@@ -51,8 +51,15 @@ export class Render{
         /*let centros_normales = [];
         centros.forEach(centro => {
             centros_normales.push(centro.normalize());
-        });
-        */let triangulos = this.Backface_Culling(centros, normales, objeto.mesh.triangulos); 
+        });*/
+        let triangulos = [];
+        for(let i = 0; i < objeto.mesh.triangulos.length; i++)
+        {
+            let aux = objeto.mesh.triangulos[i];
+            triangulos.push(this.rotarnormales(objeto.transform, objeto.mesh.triangulos[i]));
+            objeto.mesh.triangulos[i] = aux;
+        }
+        triangulos = this.Backface_Culling(centros, normales, triangulos); 
         //triangulos.forEach(t => {
         for(let i = 0; i < triangulos.length; i++)
         {
@@ -65,6 +72,7 @@ export class Render{
             triangulo.profundidad = triangulos[i][1].z;
             triangulo.material = objeto.material;
             triangulo.vertices = new Triangulo(vertices[triangulos[i][0].A], vertices[triangulos[i][0].B], vertices[triangulos[i][0].C]);
+            triangulo.normales = triangulos[i][0].normales;
             triangulo.normal = triangulos[i][2];
             tr.push(triangulo);
         }
@@ -82,6 +90,22 @@ export class Render{
         v = v.add(transform.position);
 
         return v;
+    }
+    rotarnormales(transform, t){
+        let A = t.normales.A.multiply(new Vector3(1,1,1));
+        let B = t.normales.B.multiply(new Vector3(1,1,1));
+        let C = t.normales.C.multiply(new Vector3(1,1,1));
+        A = A.rotateX(transform.rotation.x * Math.PI/180);
+        A = A.rotateY(transform.rotation.y * Math.PI/180);
+        A = A.rotateZ(transform.rotation.z * Math.PI/180);
+        B = B.rotateX(transform.rotation.x * Math.PI/180);
+        B = B.rotateY(transform.rotation.y * Math.PI/180);
+        B = B.rotateZ(transform.rotation.z * Math.PI/180);
+        C = C.rotateX(transform.rotation.x * Math.PI/180);
+        C = C.rotateY(transform.rotation.y * Math.PI/180);
+        C = C.rotateZ(transform.rotation.z * Math.PI/180);
+        let aux = new Triangulo(t.A, t.B, t.C, A, B, C);
+        return aux;
     }
     toCameraSpace(vertice)
     {
@@ -142,7 +166,7 @@ export class Render{
         let A = vertices[t.A];
         let B = vertices[t.B];
         let C = vertices[t.C];
-        let normal = B.subtract(A).cross(C.subtract(A))
+        let normal = B.subtract(A).cross(C.subtract(A));
 
         return normal/*.normalize()*/;
     }

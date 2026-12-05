@@ -1,5 +1,5 @@
 export class Escena{
-    constructor(amb = 0.02)
+    constructor(amb = 0.2)
     {
         this.objetos = [];
         this.luces = [];

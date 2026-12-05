@@ -9,7 +9,7 @@ export class Rasterizer{
         this.ctx = canvas.getContext("2d");
     }
 
-    rasterizar(triangulo, framebuffer)
+    rasterizar(triangulo, framebuffer, escena)
     {
         let vertices = triangulo.vertices;
         let minX = Math.floor(Math.min(vertices.A.x, vertices.B.x, vertices.C.x));
@@ -25,6 +25,7 @@ export class Rasterizer{
         let a = vertices.A;
         let b = vertices.B;
         let c = vertices.C;
+        let normales = triangulo.normales;
 
         let ab = b.subtract(a);
         let bc = c.subtract(b);
@@ -39,7 +40,9 @@ export class Rasterizer{
 
         let abc = ab.cross2D(c.subtract(a));
 
-        //let aux_color = triangulo.material.color;
+        let p = new Vector3(0, 0, 0);
+
+        let aux_cont = 0;
         for( let y = minY; y <= maxY; y++)
         {
             let ab_p = ab_p_row; //peso c
@@ -51,17 +54,36 @@ export class Rasterizer{
                 {
                     let bary = this.barycentric(ab_p, bc_p, ca_p, abc);
                     let z = this.P_z(a, b, c, bary.alpha, bary.beta, bary.gamma);
+                    p = this.interpolarposicion(a, b, c, bary.alpha, bary.beta, bary.gamma, p);
 
                     let x_buffer = x + framebuffer.halfWidth;
                     let y_buffer = -y + framebuffer.halfHeight;
 
                     if(this.z_buffer(z, framebuffer.profundidad, x_buffer, y_buffer))
                     {
-                        //let aux_color = interpolateColor(colores.A, colores.B, colores.C, bary.alpha, bary.beta, bary.gamma);
+                        let normal = this.interpolarnormal(normales, bary.alpha, bary.beta, bary.gamma);
+                        let intensidad = this.luces_intensidad(escena.ambiente, escena.luces, normal, p);
+
+                        //aux_cont++;
+                        /*if(aux_cont == 100)
+                        {
+                            console.log(intensidad);
+                            aux_cont=0;
+                        }*/
+                        let r = triangulo.material.color.r * intensidad;
+                        let g = triangulo.material.color.g * intensidad;
+                        let b = triangulo.material.color.b * intensidad;
+                        let a = 255;
+                        let color = {r: r, g: g, b: b, a: a};
+                        //color = triangulo.material.color;
+                        /*color.r *= intensidad;
+                        color.g *= intensidad;
+                        color.b *= intensidad;*/
+                        //console.log(color.toString());
                         framebuffer.setPixel(
                             x_buffer,
                             y_buffer,
-                            triangulo.material.color,
+                            color,
                             z
                         );
                     }
@@ -97,6 +119,41 @@ export class Rasterizer{
         };
         return color;
     }
+    interpolarnormal(normales, alpha, beta, gamma){
+        normales.A.x = Math.floor(normales.A.x * alpha + normales.B.x * beta + normales.C.x * gamma);
+        normales.A.y = Math.floor(normales.A.y * alpha + normales.B.y * beta + normales.C.y * gamma);
+        normales.A.z = Math.floor(normales.A.z * alpha + normales.B.z * beta + normales.C.z * gamma);
+        let normal = normales.A;
+        return normal.normalize();
+    }
+    interpolarposicion(a, b, c, alpha, beta, gamma, p){
+        p.x = Math.floor(a.x * alpha + b.x * beta + c.x * gamma);
+        p.y = Math.floor(a.y * alpha + b.y * beta + c.y * gamma);
+        p.z = Math.floor(a.z * alpha + b.z * beta + c.z * gamma);
+        return p;
+    }
+
+    luces_intensidad(ambiental, luces, normal, posicion){
+        let intensidad = ambiental;
+        for(const luz of luces)
+        {
+            intensidad = Math.min(this.luz_intensidad(normal, luz, posicion) + intensidad, 1);
+        }
+        if(!intensidad)
+        {
+            intensidad = ambiental;
+        }
+        return intensidad
+    }
+    luz_intensidad(normal, luz, posicion){
+        let intensidad;
+        posicion.x = luz.transform.position.x - posicion.x;
+        posicion.y = luz.transform.position.y - posicion.y;
+        posicion.z = luz.transform.position.z - posicion.z;
+        intensidad = Math.max(0, normal.dot(posicion.normalize()));
+        return intensidad;
+    }
+
 
     InsideTriangle(AB_P, BC_P, CA_P)
     {

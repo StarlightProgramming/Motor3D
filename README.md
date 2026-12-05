@@ -34,7 +34,7 @@ Contiene la versión más reciente del motor.
 - [x] Z Buffer
 - [x] Interpolacion
 - [ ] Texturas
-- [ ] Iluminacion avanzada
+- [x] Iluminacion avanzada
 - [ ] Sombras
 - [ ] Jerarquias
 - [ ] Animaciones
